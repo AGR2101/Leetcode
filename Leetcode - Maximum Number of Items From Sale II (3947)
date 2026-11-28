@@ -1,0 +1,35 @@
+class Solution:
+    def maximumSaleItems(self, items: list[list[int]], budget: int) -> int:
+        n = len(items)
+        mx = max(x[0] for x in items)
+
+        freq = [0] * (mx + 1)
+
+        for f, p in items:
+            freq[f] += 1
+
+        for f in range(1, mx + 1):
+            for j in range(f * 2, mx + 1, f):
+                freq[f] += freq[j]
+
+        min_price = min(p for f, p in items)
+        bonus = []
+
+        for f, p in items:
+            gifts = freq[f] - 1
+
+            if gifts > 0 and p < 2 * min_price:
+                bonus.append([p, gifts])
+
+        bonus.sort()
+
+        ans = 0
+
+        for p, gifts in bonus:
+            take = min(gifts, budget // p)
+            ans += take * 2
+            budget -= take * p
+
+        ans += budget // min_price
+
+        return ans
